@@ -498,7 +498,7 @@ document.addEventListener('submit',async event=>{const form=event.target.closest
    if(result.owned){await refresh();go(values.offer==='all'?'/simulados':'/simulados?prep='+encodeURIComponent(values.prep));return;}
    const url=new URL(result.url);
    if(url.protocol!=='https:'||!['asaas.com','sandbox.asaas.com'].includes(url.hostname)||url.pathname!=='/checkoutSession/show')throw new Error('Link de pagamento inválido.');
-   marketing.checkoutCreated(url.href,values.offer,values.prep,values.method);
+   await marketing.checkoutCreated(url.href,values.offer,values.prep,values.method);
    location.assign(url.href);
    return;
  }

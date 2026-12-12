@@ -21,6 +21,8 @@ test('public funnel has correct BRL values and no form/user data; rerenders do n
  f.tracker.rendered(route('checkout','offer=all&prep=ancord&pagamento=retorno'),{payable:true});
  assert.deepEqual(f.events().map(e=>e.event),['page_view','add_to_cart','page_view','view_item','begin_checkout']);
  assert.equal(f.events().find(e=>e.event==='add_to_cart').ecommerce.value,69.9);
+ assert.equal(f.events().find(e=>e.event==='add_to_cart').eventModel.value,69.9);
+ assert.equal(f.events().find(e=>e.event==='add_to_cart').sp_meta.value,69.9);
  assert.equal(commerceItem(data,'module','ancord').value,39.9);
  assert.doesNotMatch(JSON.stringify(f.win.dataLayer),/NEVER_SEND|secret@example|password/);
  assert.equal(new Set(f.events().map(e=>e.event_id)).size,f.events().length);
@@ -37,7 +39,7 @@ test('verified purchase uses server value, stable order event ID and survives re
  f.receipt={status:'paid',transactionId:tx,amount:6990,offer:'all',prepId:'ancord'};
  await f.tracker.checkReceipts();await f.tracker.checkReceipts();
  f.tracker.checkoutCreated('https://asaas.com/checkoutSession/show?id=checkout_123','all','ancord','PIX');await f.tracker.checkReceipts();
- const purchases=f.events().filter(e=>e.event==='purchase');assert.equal(purchases.length,1);assert.equal(purchases[0].event_id,'sp-purchase-'+tx);assert.equal(purchases[0].ecommerce.transaction_id,tx);assert.equal(purchases[0].ecommerce.value,69.9);
+ const purchases=f.events().filter(e=>e.event==='purchase');assert.equal(purchases.length,1);assert.equal(purchases[0].event_id,'sp-purchase-'+tx);assert.equal(purchases[0].ecommerce.transaction_id,tx);assert.equal(purchases[0].ecommerce.value,69.9);assert.equal(purchases[0].eventModel.currency,'BRL');assert.equal(purchases[0].eventModel.value,69.9);
 });
 test('local/sandbox/private and reset URLs never emit storefront events or purchases',async()=>{
  const f=fixture();f.win.location=new URL('https://simuloupassou.com.br/#/redefinir?recoveryKey=secret');

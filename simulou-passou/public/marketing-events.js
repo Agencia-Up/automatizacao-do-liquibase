@@ -21,8 +21,13 @@ export function createMarketing({win=window,getData,api,hosts=['simuloupassou.co
     if(!enabled())return false;
     try{
       win.dataLayer=win.dataLayer||[];
-      win.dataLayer.push({ecommerce:null});
-      win.dataLayer.push({event,event_id:'sp-'+uuid(),...extra,...(ecommerce?{ecommerce}: {})});
+      const meta=ecommerce?{currency:ecommerce.currency,value:ecommerce.value,content_type:'product',
+        content_ids:ecommerce.items.map(item=>item.item_id),content_name:ecommerce.items.map(item=>item.item_name).join(', '),
+        contents:ecommerce.items.map(item=>({id:item.item_id,quantity:item.quantity,item_price:item.price})),num_items:ecommerce.items.length,
+        ...(ecommerce.transaction_id?{order_id:ecommerce.transaction_id}:{})}:{};
+      win.dataLayer.push({ecommerce:null,eventModel:null,sp_meta:null});
+      // Meta's GA4 integration reads eventModel; ecommerce also supports standard GTM consumers.
+      win.dataLayer.push({event,event_id:'sp-'+uuid(),sp_meta:meta,...extra,...(ecommerce?{ecommerce,eventModel:ecommerce}: {})});
       return true;
     }catch{return false;}
   };
@@ -54,7 +59,11 @@ export function createMarketing({win=window,getData,api,hosts=['simuloupassou.co
     const commerce=commerceItem(getData(),offer,prep);if(!commerce)return;
     const pending=read(pendingKey).filter(x=>providerId(x.checkout)&&now()-x.at<7*86400000&&x.checkout!==checkout);
     write(pendingKey,[...pending,{checkout,at:now()}].slice(-10));
-    push('add_payment_info',{...commerce,payment_type:method==='PIX'?'Pix':'Cartão de crédito'});
+    return new Promise(resolve=>{
+      const timeout=setTimeout(resolve,750);
+      const done=()=>{clearTimeout(timeout);resolve();};
+      if(!push('add_payment_info',{...commerce,payment_type:method==='PIX'?'Pix':'Cartão de crédito'},{eventCallback:done,eventTimeout:650}))done();
+    });
   }
   async function checkReceipts(){
     if(!enabled()||busy||win.document.visibilityState==='hidden')return;
