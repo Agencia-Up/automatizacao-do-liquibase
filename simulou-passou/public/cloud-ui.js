@@ -36,7 +36,7 @@ const shortTrackName=track=>track.name.replace(/^PQO · /,'');
 const planBenefits=icon=>`<ul class="plan-inclusions">
   <li>${icon('check',15)}<span>Simulados, gabaritos comentados e materiais do plano</span></li>
   <li>${icon('check',15)}<span>Histórico, anotações e planejamento de estudos</span></li>
-  <li>${icon('check',15)}<span>Suporte por e-mail: <a href="mailto:suporte@logosiabrasil.com">suporte@logosiabrasil.com</a></span></li>
+  <li>${icon('check',15)}<span>Suporte</span></li>
   <li>${icon('check',15)}<span>Área <strong>Opiniões</strong> para enviar sugestões e pedir revisão de questões à equipe</span></li>
 </ul>`;
 function planCourses(tracks,{E,icon}){
