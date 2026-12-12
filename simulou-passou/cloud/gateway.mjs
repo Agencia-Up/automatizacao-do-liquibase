@@ -140,6 +140,15 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
       if(user&&productAuth){user=await productAuth.resolve(user);if(!user)clear();else if(refreshedSession)setSession(refreshedSession);}
       else if(user&&refreshedSession)setSession(refreshedSession);
       if(user&&(user.is_anonymous||!user.email)){user=null;clear();}
+      if(path==='/api/conversions/receipt'&&req.method==='GET'){
+        const provider=url.searchParams.get('checkout');
+        if(!/^[a-z0-9_-]{8,100}$/i.test(provider||''))throw fault(400,'Pedido inválido.');
+        const guest=/^[a-f0-9]{64}$/.test(jar.sp_guest||'')?createHash('sha256').update(serviceKey+'\ncheckout\n'+jar.sp_guest).digest('hex'):null;
+        if(!user&&!guest)throw fault(401,'Pedido indisponível.');
+        const receipt=await rpc('sp_conversion_receipt',{p_actor:user?.id??null,p_guest:guest,p_provider:provider,p_mode:checkout.mode});
+        if(!receipt)throw fault(404,'Pedido indisponível.');
+        return finish(receipt);
+      }
       if(path==='/api/health'&&req.method==='GET'){await rpc('sp_runtime_load',{p_actor:null});return finish({ok:true,module:'simulou-passou',build:'product-mail-isolation-v1',payments:checkout.configured?'configured':'disabled',guestCheckout:guestCheckoutEnabled&&checkout.configured,recoveryEmail:accountMail?'product-bound':'disabled',purchaseEmails:purchaseMail?'single-confirmation-and-access':'disabled'});}
       if(path==='/api/auth/demo'||path.includes('/demo-event'))return finish({error:'Operação de demonstração indisponível.'},404);
       if(path==='/api/auth/register'&&req.method==='POST'){

@@ -1,9 +1,11 @@
 import {examPage, dialogueSteps, readHighlight, mergeHighlight, updateExamProgress} from './exam-ui.js';
 import {platformTour} from './platform-tour.js';
+import {createMarketing} from './marketing-events.js';
 import {calculatorMarkup, calculateFinance, createRpn} from './exam-finance.js';
 import {cloudAuthPage,cloudCheckout,cloudLegal,cloudAccount,cloudAdminOverview,cloudPayments,planComparison,planModuleField,planCatalogDialog,isMarketPrep} from './cloud-ui.js';
 const $=(s,r=document)=>r.querySelector(s);
 const cleanDomain=['simuloupassou.com.br','www.simuloupassou.com.br'].includes(location.hostname);
+const marketing=createMarketing({getData:()=>data,api:(...args)=>api(...args)});
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
 const date=d=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(d));
@@ -324,6 +326,8 @@ async function render(){const token=++renderId;try{if(!data)await refresh();cons
  html=base==='tentativa'&&currentAttempt?.status==='in_progress'&&data.user.hasAccess?content:shell(content,active,title);}
  if(token!==renderId)return;
  $('#app').innerHTML=html;
+ marketing.rendered(r,{payable:!!$('[data-form="checkout-select"]')});
+ void marketing.checkReceipts();
  window.scrollTo(0,0);
  if(!base&&r.query.get('secao')==='planos')$('#planos')?.scrollIntoView();
  if(base==='desempenho'||base==='inicio'&&r.query.has('desempenho'))$('#meu-desempenho')?.focus();
@@ -494,6 +498,7 @@ document.addEventListener('submit',async event=>{const form=event.target.closest
    if(result.owned){await refresh();go(values.offer==='all'?'/simulados':'/simulados?prep='+encodeURIComponent(values.prep));return;}
    const url=new URL(result.url);
    if(url.protocol!=='https:'||!['asaas.com','sandbox.asaas.com'].includes(url.hostname)||url.pathname!=='/checkoutSession/show')throw new Error('Link de pagamento inválido.');
+   marketing.checkoutCreated(url.href,values.offer,values.prep,values.method);
    location.assign(url.href);
    return;
  }
@@ -556,6 +561,9 @@ if(tokens.get('error')||tokens.get('error_code')){
 }
 if(tokens.get('access_token')&&tokens.get('refresh_token')){const body={access_token:tokens.get('access_token'),refresh_token:tokens.get('refresh_token')},target=tokens.get('type')==='recovery'?'#/redefinir':'#/inicio';history.replaceState(null,'',location.pathname+location.search+target);try{await api('/auth/callback',{method:'POST',body});data=null;}catch{history.replaceState(null,'',location.pathname+location.search+'#/recuperar');toast('O link expirou ou já foi usado. Solicite outro link.');}}await render();}
 boot();
+document.addEventListener('click',event=>{if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const target=event.target.closest('a[href]');if(target)marketing.selected(target.href);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void marketing.checkReceipts();});
+setInterval(()=>void marketing.checkReceipts(),15000);
 
 
 
