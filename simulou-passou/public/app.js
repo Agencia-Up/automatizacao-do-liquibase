@@ -3,6 +3,7 @@ import {platformTour} from './platform-tour.js';
 import {calculatorMarkup, calculateFinance, createRpn} from './exam-finance.js';
 import {cloudAuthPage,cloudCheckout,cloudLegal,cloudAccount,cloudAdminOverview,cloudPayments,planComparison,planModuleField,isMarketPrep} from './cloud-ui.js';
 const $=(s,r=document)=>r.querySelector(s);
+const cleanDomain=['simuloupassou.com.br','www.simuloupassou.com.br'].includes(location.hostname);
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
 const date=d=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(d));
@@ -25,7 +26,7 @@ const select=(name,label,options,value)=>`<div class="field"><label for="f-${nam
 let data,adminData,currentAttempt,questionIndex=0,renderId=0,toastTimer,saveTimer,saving=false,dirty=false,saveProblem=false,finishBusy=false;
 let lastFocus,highlightSelection,rpn;
 let attemptClock, nextExpiryCheck=0;
-async function api(path,{method='GET',body}={}){const r=await fetch(new URL('api'+path,new URL('.',import.meta.url)),{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'Não foi possível concluir.'),{status:r.status});return d;}
+async function api(path,{method='GET',body}={}){const r=await fetch(new URL((cleanDomain?'/simulou-passou/api':'api')+path,new URL('.',import.meta.url)),{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'Não foi possível concluir.'),{status:r.status});return d;}
 async function refresh(){data=await api('/bootstrap');}
 function route(){const raw=(location.hash||'#/').slice(1);const [path,qs]=raw.split('?');return {path,parts:path.split('/').filter(Boolean),query:new URLSearchParams(qs||'')};}
 function go(path){if(location.hash==='#'+path)render();else location.hash=path;}
@@ -543,7 +544,7 @@ document.addEventListener('change',event=>{
 });
 window.addEventListener('online',()=>{saveProblem=false;if(currentAttempt?.deadline&&examNow()>=Date.parse(currentAttempt.deadline)){nextExpiryCheck=0;tick();}else saveDraft();});
 window.addEventListener('beforeunload',()=>{if(dirty&&currentAttempt)try{localStorage.setItem(draftKey(),JSON.stringify({answers:currentAttempt.answers,flags:currentAttempt.flags,tools:currentAttempt.tools,pending:true}));}catch{}});
-async function boot(){const tokens=new URLSearchParams(location.hash.slice(1));const callbackQuery=new URLSearchParams(location.search);
+async function boot(){if(cleanDomain&&/^\/simulou-passou\/?$/.test(location.pathname))history.replaceState(null,'','/'+location.search+location.hash);const tokens=new URLSearchParams(location.hash.slice(1));const callbackQuery=new URLSearchParams(location.search);
 if(['retorno','cancelado'].includes(callbackQuery.get('pagamento'))){
   const checkoutQuery=new URLSearchParams({prep:callbackQuery.get('prep')||'',offer:callbackQuery.get('offer')||'module',pagamento:callbackQuery.get('pagamento')});
   history.replaceState(null,'',location.pathname+'#/checkout?'+checkoutQuery);
