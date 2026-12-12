@@ -37,6 +37,12 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
   const sessionNames=accountIsolation?['sp_product_access','sp_product_refresh','sp_product_recovery']:['sp_access','sp_refresh','sp_recovery'];
   const checkout=createCheckout({config:checkoutConfig,fetchImpl,origin:allowedOrigins[0],basePath,rpc,fault});
   const recoveryPage=allowedOrigins[0]+basePath;
+  const openProductLink=(value,purpose)=>{
+    for(const origin of allowedOrigins){
+      try{return openAuthLink(value,{purpose,baseUrl:origin+basePath,serviceKey,now:now()});}catch{}
+    }
+    throw new Error('Invalid product link');
+  };
   const accountMail=resendKey?createAccountMail({supa,fetchImpl,baseUrl:recoveryPage,resendKey,fault,serviceKey,now}):null;
   const purchaseAccess=createPurchaseAccess({supa,rpc,serviceKey});
   const purchaseMail=purchaseMailKey?createPurchaseMail({purchaseAccess,supa,rpc,serviceKey,fetchImpl,baseUrl:recoveryPage,resendKey:purchaseMailKey,now}):null;
@@ -179,7 +185,7 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
       }
       if(path==='/api/auth/confirm'&&req.method==='POST'){
         let tokenHash;
-        try{tokenHash=openAuthLink(body.confirmationKey,{purpose:'signup',baseUrl:recoveryPage,serviceKey,now:now()});}
+        try{tokenHash=openProductLink(body.confirmationKey,'signup');}
         catch{throw fault(401,'O link é inválido ou expirou. Solicite um novo cadastro.');}
         try{
           const session=await supa('/auth/v1/verify',{method:'POST',body:{token_hash:tokenHash,type:'signup'},key:publishableKey});
@@ -196,7 +202,7 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
         if(recoveryKey!=null){
           if(typeof recoveryKey!=='string'||!recoveryKeyPattern.test(recoveryKey))throw fault(400,'Link inválido. Solicite um novo link.');
           let tokenHash;
-          try{tokenHash=openAuthLink(recoveryKey,{purpose:'recovery',baseUrl:recoveryPage,serviceKey,now:now()});}
+          try{tokenHash=openProductLink(recoveryKey,'recovery');}
           catch{throw fault(401,'O link é inválido ou expirou. Solicite um novo link do Simulou Passou.');}
           const keyDigest=mailKey(recoveryKey);
           const [previousDigest,previousToken]=(jar[sessionNames[2]]||'').split('~');

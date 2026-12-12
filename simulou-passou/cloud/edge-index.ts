@@ -15,6 +15,6 @@ const gateway=createCloudGateway({
     webhookToken:Deno.env.get('SP_ASAAS_WEBHOOK_TOKEN')||(mode==='production'?(Deno.env.get('CHECKOUT_ASAAS_WEBHOOK_TOKEN')||Deno.env.get('ASAAS_WEBHOOK_SECRET')):undefined),
     mode,
   },
-  allowedOrigins:['https://logosiabrasil.com','https://logos-ia-simulou-passou.pqaykh.easypanel.host'],
+  allowedOrigins:['https://simuloupassou.com.br','https://www.simuloupassou.com.br','https://logosiabrasil.com','https://logos-ia-simulou-passou.pqaykh.easypanel.host'],
 });
 Deno.serve(gateway);
