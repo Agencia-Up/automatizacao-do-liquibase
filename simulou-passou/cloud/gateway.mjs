@@ -247,6 +247,7 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
       }
       if(path.startsWith('/api/auth/'))throw fault(404,'Operação não encontrada.');
       const openingOrder=path==='/api/orders'&&req.method==='POST';
+      if(openingOrder&&checkout.configured&&body.offerVersion!=='semestral-20261212')throw fault(409,'Os planos foram atualizados. Atualize a página para conferir os valores e os seis meses de acesso antes de continuar.');
       if(openingOrder&&(!body||typeof body!=='object'||Array.isArray(body)))throw fault(400,'Solicitação inválida.');
       let checkoutDetails;
       if(openingOrder&&('method' in body||'name' in body||'phone' in body)){
@@ -339,7 +340,7 @@ export function createCloudGateway({supabaseUrl,serviceKey,publishableKey,allowe
           catch(e){if(e.code==='40001'&&retry<2)continue;throw e.code==='40001'?fault(409,'Outra aba atualizou seus dados. Tente novamente.'):e;}
         }
         let result;try{result=JSON.parse(output.body);}catch{throw fault(500,'Resposta inválida.');}
-        if(path==='/api/bootstrap'&&output.status===200){result.local=false;result.checkoutEnabled=checkout.configured&&context.checkout_enabled===true;result.guestCheckoutEnabled=result.checkoutEnabled&&guestCheckoutEnabled;result.production=true;if(result.user){result.user.allModules=allUsers.has(user.id);result.user.moduleIds=[...(paidModules.get(user.id)||[])];const expiry=purchased.expirations.get(user.id);result.user.accessExpiresAt=expiry?new Date(expiry).toISOString():null;result.user.accessExpired=!result.user.hasAccess&&purchased.expiredUsers.has(user.id);}}
+        if(path==='/api/bootstrap'&&output.status===200){result.local=false;result.checkoutEnabled=checkout.configured&&context.checkout_enabled===true;result.guestCheckoutEnabled=result.checkoutEnabled&&guestCheckoutEnabled;result.production=true;result.offerVersion='semestral-20261212';if(result.user){result.user.allModules=allUsers.has(user.id);result.user.moduleIds=[...(paidModules.get(user.id)||[])];const expiry=purchased.expirations.get(user.id);result.user.accessExpiresAt=expiry?new Date(expiry).toISOString():null;result.user.accessExpired=!result.user.hasAccess&&purchased.expiredUsers.has(user.id);}}
         if(path==='/api/admin'&&output.status===200){for(const member of result.users)member.manualAccess=(context.active_users||[]).includes(member.id);}
         return finish(result,output.status);
       }

@@ -70,7 +70,8 @@ export function createCheckout({config,fetchImpl,origin,basePath,rpc,fault}){
     if(product&&product.amount!==order.amount)throw fault(503,'O valor da oferta está indisponível para pagamento.');
     const returnUrl=origin+basePath+'/?'+new URLSearchParams({prep,offer})+'&pagamento=';
     const itemName=offer==='all'?'Simulou Passou - Pacote':order.name;
-    const itemDescription=offer==='all'?'Acesso a todos os módulos':'Acesso ao módulo '+order.name;
+    const duration=order.accessMonths===12?'por um ano':'por seis meses';
+    const itemDescription=offer==='all'?'Acesso a todos os módulos '+duration:'Acesso ao módulo '+order.name+' '+duration;
     const checkout=await provider('/checkouts',{
       billingTypes:details?[details.method]:['PIX','CREDIT_CARD'],
       ...(details?{customerData:{name:details.name,phone:details.phone,email:user?.email??guest?.email}}:{}),

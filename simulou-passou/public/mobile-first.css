@@ -32,6 +32,7 @@ button,a.btn,.option{touch-action:manipulation}
   .public-nav .btn{display:none}
   .hero{padding:38px 0 32px;gap:36px}.hero h1{font-size:clamp(40px,7vw,57px);line-height:1.06;letter-spacing:-.035em}
   .hero .intro{font-size:16px;line-height:1.75;margin:21px 0;max-width:510px}
+  .hero-visual::before{inset:-4px 6px;transform:rotate(-1deg)}
   .platform-tour{gap:35px}.platform-tour .tour-copy h2{font-size:35px}
   .sidebar{width:min(310px,88vw);padding:24px 20px;overflow-y:auto;scrollbar-width:thin}
   .sidebar .app-nav a{font-size:14px;min-height:48px}.sidebar-intro{font-size:12px}

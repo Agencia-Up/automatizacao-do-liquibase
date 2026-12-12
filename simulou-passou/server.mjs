@@ -9,8 +9,8 @@ import {publicDemo} from './sample-quiz.mjs';
 import {questionTemplateKey,questionsAreSimilar} from './question-quality.mjs';
 
 const ROOT=dirname(fileURLToPath(import.meta.url));
-const PRICE=2990;
-const OFFERS={module:PRICE,all:4990};
+const PRICE=3990;
+const OFFERS={module:PRICE,all:6990};
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const text=(v,max=10000)=>String(v??'').trim().slice(0,max);
 const requireText=(v,label,max=200)=>{const s=text(v,max);if(!s)fail(400,`Preencha ${label}.`);return s;};
@@ -229,7 +229,7 @@ export function createApp({dataFile=join(ROOT,'data','local.json'),now=()=>Date.
       const workspaceResult=workspace(req,path,method,b);
       if(workspaceResult)result=workspaceResult.data;
       else if(path==='/api/bootstrap'&&method==='GET'){
-        const u=sessionUser(req);result={local:true,price:PRICE,offers:OFFERS,user:u?{...safeUser(u),hasAccess:access(u)}:null,preparations:db.preparations,quizzes:db.quizzes.filter(q=>q.status==='published'&&db.preparations.some(p=>p.id===q.prepId&&p.status==='published')).map(publicQuiz),materials:db.materials.filter(m=>m.status==='published'&&db.preparations.some(p=>p.id===m.prepId&&p.status==='published')).map(({body,...m})=>m),completed:u?db.completed.filter(x=>x.userId===u.id):[],attempts:u?db.attempts.filter(a=>a.userId===u.id&&access(u,a.prepId)).map(a=>{viewAttempt(a);const {questions,answers,flags,grades,tools,...summary}=a;return summary;}):[]};
+        const u=sessionUser(req);result={local:true,price:PRICE,offers:OFFERS,accessMonths:6,user:u?{...safeUser(u),hasAccess:access(u)}:null,preparations:db.preparations,quizzes:db.quizzes.filter(q=>q.status==='published'&&db.preparations.some(p=>p.id===q.prepId&&p.status==='published')).map(publicQuiz),materials:db.materials.filter(m=>m.status==='published'&&db.preparations.some(p=>p.id===m.prepId&&p.status==='published')).map(({body,...m})=>m),completed:u?db.completed.filter(x=>x.userId===u.id):[],attempts:u?db.attempts.filter(a=>a.userId===u.id&&access(u,a.prepId)).map(a=>{viewAttempt(a);const {questions,answers,flags,grades,tools,...summary}=a;return summary;}):[]};
       } else if(path==='/api/auth/register'&&method==='POST'){
         const email=text(b.email,254).toLowerCase(),name=requireText(b.name,'seu nome',100),password=String(b.password||'');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,'Informe um e-mail válido.');if(password.length<8||password.length>128)fail(400,'Use uma senha com 8 a 128 caracteres.');if(db.users.some(u=>u.email===email))fail(409,'Este e-mail já tem uma conta. Entre para continuar.');

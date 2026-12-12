@@ -110,7 +110,7 @@ export function createPurchaseMail({purchaseAccess,supa,rpc,fetchImpl=fetch,base
               ['Senha',account.password?'Senha provisória: '+account.password:'Use sua senha do Simulou Passou.'],
               ['Validade do acesso',expiry+' (horário de Brasília)']],
             paragraphs:['Seu pagamento foi confirmado. Este e-mail reúne os dados da compra e tudo o que você precisa para entrar na comunidade Simulou Passou.',
-              'Você tem um ano de acesso a partir da confirmação do pagamento. Ao vencer o prazo, o acesso ao conteúdo pago é encerrado automaticamente.',
+              (order.accessMonths===6?'Você tem seis meses de acesso':'Você tem um ano de acesso')+' a partir da confirmação do pagamento. Ao vencer o prazo, o acesso ao conteúdo pago é encerrado automaticamente.',
               account.password?'Entre com seu e-mail e a senha provisória abaixo. Você pode escolher uma nova senha agora pelo link deste e-mail ou depois em Meu perfil → Alterar senha.':
                 'Este e-mail já possui uma conta do Simulou Passou. Sua senha do Simulou Passou foi preservada. Se preferir, escolha outra senha pelo link deste e-mail ou em Meu perfil → Alterar senha.'],
             action:'Entrar na comunidade',link:baseUrl+'/#/entrar',
