@@ -1,7 +1,7 @@
 import {examPage, dialogueSteps, readHighlight, mergeHighlight, updateExamProgress} from './exam-ui.js';
 import {platformTour} from './platform-tour.js';
 import {calculatorMarkup, calculateFinance, createRpn} from './exam-finance.js';
-import {cloudAuthPage,cloudCheckout,cloudLegal,cloudAccount,cloudAdminOverview,cloudPayments,planComparison,planModuleField,isMarketPrep} from './cloud-ui.js';
+import {cloudAuthPage,cloudCheckout,cloudLegal,cloudAccount,cloudAdminOverview,cloudPayments,planComparison,planModuleField,planCatalogDialog,isMarketPrep} from './cloud-ui.js';
 const $=(s,r=document)=>r.querySelector(s);
 const cleanDomain=['simuloupassou.com.br','www.simuloupassou.com.br'].includes(location.hostname);
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,6 +335,7 @@ async function showPurchaseRequests(admin=false){
  showModal(admin?'Solicitações de cancelamento':'Minhas compras',body,button('Fechar','close-modal','secondary'));
 }
 async function action(el){const name=el.dataset.action;
+ if(name==='plan-catalog'){showModal('Todos os módulos do pacote',planCatalogDialog(data,{E,icon}),button('Fechar lista','close-modal','secondary'));return;}
  if(name==='cloud-purchases'||name==='cloud-refund-admin'){await showPurchaseRequests(name==='cloud-refund-admin');return;}
  if(name==='cloud-refund-confirm'){
   showModal('Solicitar cancelamento?',notice('Sua solicitação será encaminhada à administração. O acesso vinculado a esta compra é encerrado quando o estorno for confirmado pelo meio de pagamento.'),button('Voltar','close-modal','secondary')+`<button class="btn" data-action="cloud-refund-send" data-id="${E(el.dataset.id)}">Enviar solicitação</button>`);return;

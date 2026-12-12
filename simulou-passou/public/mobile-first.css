@@ -98,3 +98,29 @@ button,a.btn,.option{touch-action:manipulation}
 }
 @media(max-width:360px){.public-wrap{padding-inline:17px}.public-header{padding-inline:17px}.public-header .brand-word{font-size:21px}.hero h1{font-size:37px}.landing-mobile-cta{padding-inline:14px;gap:8px}.landing-mobile-cta strong{font-size:13px}.landing-mobile-cta span{font-size:9px}.landing-mobile-cta .btn{padding-inline:13px}.workspace-tool p{font-size:12px}.app-content{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Plan details remain visible on phones, including the order summary. */
+.plan-access-note{font-size:12px;line-height:1.65;color:var(--muted)}
+.pricing-card--all .plan-access-note{color:#c7d9da}
+.plan-inclusions,.purchase-summary ul.plan-inclusions{display:grid;gap:12px;list-style:none;padding:16px 0;margin:0;font-size:13px;line-height:1.65;border-top:1px solid #dce3dd}
+.plan-inclusions li{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.plan-inclusions li>svg{flex:none;margin-top:3px}
+.plan-inclusions span{min-width:0;overflow-wrap:anywhere}
+.plan-inclusions a{text-decoration:underline;text-underline-offset:3px}
+.pricing-card--all .plan-inclusions{border-color:#ffffff26;color:#e2ece9}
+.plan-courses{padding:14px 0 0;min-width:0}
+.plan-courses-label{font-size:12px;font-weight:700;margin-bottom:9px}
+.plan-course-chips,.purchase-summary ul.plan-course-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.plan-course-chips li{padding:5px 9px;border:1px solid #c9d6cf;border-radius:6px;font-size:11px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.pricing-card--all .plan-course-chips li{border-color:#ffffff30;color:#e2ece9;background:#ffffff08}
+.plan-catalog-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;background:transparent;border:0;color:#345d53;font:inherit;font-size:13px;font-weight:650;line-height:1.5;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.plan-catalog-button svg{flex:none}.pricing-card--all .plan-catalog-button{color:#f5d68f}
+.pricing-benefits>p{font-size:14px;line-height:1.8;color:var(--muted);max-width:660px;margin:10px auto 0}
+.plan-catalog-dialog>p,.plan-feedback-note{font-size:14px;line-height:1.75;color:var(--muted)}
+.plan-catalog-list{list-style:none;counter-reset:course;padding:0;margin:20px 0;display:grid;gap:10px}
+.plan-catalog-list>li{counter-increment:course;position:relative;padding:14px 14px 14px 48px;border:1px solid var(--line);border-radius:9px;background:#f8faf6;min-width:0}
+.plan-catalog-list>li::before{content:counter(course,decimal-leading-zero);position:absolute;left:14px;top:16px;font-size:12px;color:#698077}
+.plan-catalog-list h3{font:inherit;font-size:15px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}.plan-catalog-list p{font-size:12px;margin-top:3px;color:var(--muted)}
+.plan-catalog-dialog>h3{font-size:16px;margin-top:24px}.plan-catalog-dialog .plan-inclusions{border:0}.plan-feedback-note{margin-top:12px}
+.purchase-summary>.plan-access-note{font-size:12px;margin-bottom:6px}.purchase-summary .plan-inclusions{margin-bottom:16px}
+body:has(.modal-overlay){overflow:hidden}

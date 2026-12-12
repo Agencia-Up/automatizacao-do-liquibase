@@ -33,6 +33,30 @@ export function cloudAuthPage(kind,{bar,brand,field,icon,hasSession,hasRecoveryK
     </div></section></main>`;
 }
 const shortTrackName=track=>track.name.replace(/^PQO · /,'');
+const planBenefits=icon=>`<ul class="plan-inclusions">
+  <li>${icon('check',15)}<span>Simulados, gabaritos comentados e materiais do plano</span></li>
+  <li>${icon('check',15)}<span>Histórico, anotações e planejamento de estudos</span></li>
+  <li>${icon('check',15)}<span>Suporte por e-mail: <a href="mailto:suporte@logosiabrasil.com">suporte@logosiabrasil.com</a></span></li>
+  <li>${icon('check',15)}<span>Área <strong>Opiniões</strong> para enviar sugestões e pedir revisão de questões à equipe</span></li>
+</ul>`;
+function planCourses(tracks,{E,icon}){
+  if(!tracks.length)return '';
+  return `<div class="plan-courses"><p class="plan-courses-label">${tracks.length} módulos incluídos</p>
+    <ul class="plan-course-chips" aria-label="Alguns módulos do pacote">${tracks.slice(0,4).map(track=>`<li>${E(shortTrackName(track))}</li>`).join('')}</ul>
+    <button type="button" class="plan-catalog-button" data-action="plan-catalog" aria-haspopup="dialog">Ver todos os ${tracks.length} módulos ${icon('right',14)}</button>
+  </div>`;
+}
+export function planCatalogDialog(data,{E,icon}){
+  const tracks=data.preparations.filter(p=>p.track==='pqo'&&p.status==='published'&&p.salesEnabled!==false&&isMarketPrep(p.id));
+  return `<div class="plan-catalog-dialog"><p>O pacote completo inclui estas ${tracks.length} trilhas. Acesso por seis meses após a confirmação do pagamento.</p>
+    <ol class="plan-catalog-list">${tracks.map(track=>{
+      const quizzes=data.quizzes.filter(q=>q.prepId===track.id&&q.status==='published');
+      const materials=data.materials.filter(m=>m.prepId===track.id);
+      return `<li><h3>${E(shortTrackName(track))}</h3><p>${quizzes.length} ${quizzes.length===1?'simulado':'simulados'}${materials.length?` · ${materials.length} ${materials.length===1?'material de apoio':'materiais de apoio'}`:''}</p></li>`;
+    }).join('')}</ol>
+    <h3>Também incluído no pacote</h3>${planBenefits(icon)}
+    <p class="plan-feedback-note">Seu feedback chega à equipe e ajuda a orientar as melhorias do simulador.</p></div>`;
+}
 export const planModuleField=(tracks,selected,select)=>select('prep','Qual módulo?',tracks.map(track=>[
   track.id,shortTrackName(track),
 ]),selected.id);
@@ -95,13 +119,15 @@ export function planComparison({data,tracks,selected,prices,actions,money,icon,E
         <h3 id="plan-${plan.id}-title">${plan.title}</h3>
         <p class="pricing-price">${money(prices[plan.id])}</p>
         <p class="pricing-scope">${plan.scope}</p>
-        ${selected?`<a class="pricing-details-link" href="#${plan.id==='all'?'conteudo-pacote':'conteudo-individual'}" data-scroll="${plan.id==='all'?'conteudo-pacote':'conteudo-individual'}">${plan.id==='all'?'Ver todas as trilhas':'Ver conteúdo do módulo'} ${icon('right',12)}</a>`:''}
+        <p class="plan-access-note">A partir da confirmação do pagamento · pagamento único</p>
+        ${plan.id==='all'?planCourses(tracks,{E,icon}):selected?`<a class="pricing-details-link" href="#conteudo-individual" data-scroll="conteudo-individual">Ver conteúdo do módulo ${icon('right',12)}</a>`:''}
+        ${planBenefits(icon)}
         ${actions[plan.id]}
       </article>`).join('')}</div>
     <p class="pricing-payment">Pagamento único · Pix ou cartão</p>
     <div class="pricing-benefits">
       <h3>Incluído nos dois planos</h3>
-      <ul>${['Gabarito comentado','Histórico de tentativas','Anotações pessoais'].map(text=>`<li>${icon('check',15)} ${text}</li>`).join('')}</ul>
+      <p>Estude pelo celular ou computador. Na área Opiniões, compartilhe sua experiência com a equipe e ajude a orientar as melhorias do simulador.</p>
     </div>
     ${selected?planContents(data,tracks,selected,backToPackage,{E,icon}):''}
   </div>`;
@@ -186,7 +212,9 @@ export function cloudCheckout(data,{bar,brand,link,notice,E,select,money,icon},q
         <h2 id="purchase-summary-title">Resumo do pedido</h2>
         <div class="purchase-product"><span class="purchase-product-icon">${icon('book',23)}</span><div><span>Simulou Passou</span><h3>${E(title)}</h3></div></div>
         <p>${all?`Todos os módulos · ${quizCount} simulados`:'Acesso ao módulo selecionado'} · seis meses de acesso</p>
-        <ul><li>${icon('check',15)} Seis meses de acesso</li><li>${icon('check',15)} Gabarito comentado e materiais do plano</li></ul>
+        <p class="plan-access-note">O prazo começa na confirmação do pagamento.</p>
+        ${all?planCourses(choices,{E,icon}):''}
+        ${planBenefits(icon)}
         <div class="purchase-total"><div><strong>Total</strong><small>Pagamento único</small></div><strong>${money(prices[offer])}</strong></div>
       </aside>
       <section class="purchase-panel" aria-label="Pagamento">${payment}</section>
