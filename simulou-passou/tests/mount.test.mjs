@@ -14,9 +14,13 @@ test('prefixo mantém recursos e API dentro de /simulou-passou',async t=>{
   const page=await fetch(origin+'/simulou-passou/');
   const html=await page.text();
   assert.equal(page.status,200);
-  for(const file of ['styles.css','mobile.css','app.js']){
+  for(const file of ['styles.css','mobile.css','mobile-first.css','app.js']){
     assert.ok(html.includes('"./'+file+'"'));
     assert.equal((await fetch(origin+'/simulou-passou/'+file)).status,200);
+  }
+  for(const [file,type] of [['platform-tour.js','text/javascript'],['media/plataforma-mobile.mp4','video/mp4'],['media/plataforma-poster.jpg','image/jpeg'],['media/plataforma-mobile.vtt','text/vtt']]){
+    const asset=await fetch(origin+'/simulou-passou/'+file);
+    assert.equal(asset.status,200,file);assert.ok(asset.headers.get('content-type').startsWith(type),file);await asset.arrayBuffer();
   }
   const bootstrap=await fetch(origin+'/simulou-passou/api/bootstrap');
   assert.equal(bootstrap.status,200);

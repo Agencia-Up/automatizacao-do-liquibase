@@ -74,10 +74,10 @@ function planContents(data,tracks,selected,backToPackage,{E,icon}){
         <h3>Todos os simulados e materiais</h3>
         <p>${catalog.length} ${catalog.length===1?'trilha':'trilhas'} · ${quizCount} ${quizCount===1?'simulado':'simulados'}. Confira o conteúdo de cada trilha.</p>
       </div>
-      <ul class="pricing-catalog-grid">${catalog.map(track=>`<li class="pricing-track">
+      <details class="pricing-bundle-details"><summary>Explorar as ${catalog.length} trilhas do pacote</summary><ul class="pricing-catalog-grid">${catalog.map(track=>`<li class="pricing-track">
         <h4>${E(shortTrackName(track))}</h4>
         ${contents(track)}
-      </li>`).join('')}</ul>
+      </li>`).join('')}</ul></details>
       ${backToPackage}
     </section>
   </section>`;

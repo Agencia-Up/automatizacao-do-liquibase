@@ -16,9 +16,9 @@ export function calculatorMarkup() {
   const unavailable=['R/S','SST','EEX','Σ+'];
   return `<section class="hp12c" aria-label="Calculadora HP 12C em notação RPN">
     <div class="hp12c-display"><strong>12C</strong><output data-rpn-output aria-label="Resultado RPN" aria-live="polite">0,00</output></div>
-    <div class="hp12c-keys">${keys.map(key => `<button type="button" class="${key==='ENTER'?'hp-enter':key==='f'?'hp-gold':key==='g'?'hp-blue':''}" data-action="exam-rpn" data-key="${key}" ${unavailable.includes(key)?'disabled title="Função indisponível nesta calculadora"':''}>${key}</button>`).join('')}</div>
+    <div class="hp12c-key-scroll" tabindex="0" role="region" aria-label="Teclas da calculadora, deslize para os lados no celular"><div class="hp12c-keys">${keys.map(key => `<button type="button" class="${key==='ENTER'?'hp-enter':key==='f'?'hp-gold':key==='g'?'hp-blue':''}" data-action="exam-rpn" data-key="${key}" ${unavailable.includes(key)?'disabled title="Função indisponível nesta calculadora"':''}>${key}</button>`).join('')}</div></div>
   </section>
-  <p class="hp12c-help">Use ENTER para separar valores. Digite um valor antes de n, i, PV, PMT ou FV para gravá-lo. Pressione a tecla do valor desconhecido para calculá-lo.</p>
+  <p class="hp12c-mobile-hint">Deslize as teclas para os lados para acessar toda a calculadora.</p><p class="hp12c-help">Use ENTER para separar valores. Digite um valor antes de n, i, PV, PMT ou FV para gravá-lo. Pressione a tecla do valor desconhecido para calculá-lo.</p>
   <details class="exam-finance-guide"><summary>Cálculo orientado</summary><form data-form="exam-finance" class="exam-finance">
     <p>Preencha os valores conhecidos e escolha o que calcular. Use sinal negativo para saídas e positivo para entradas.</p>
     <div class="exam-finance-fields">${fields.map(([name, label, example]) => `<label>${label}<input name="${name}" inputmode="decimal" placeholder="${example}" maxlength="20"></label>`).join('')}</div>
